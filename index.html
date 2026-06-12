@@ -119,13 +119,15 @@ section{padding:90px 0;position:relative;z-index:2}
 /* VOLTAGE art: reactor */
 .art-v{background:radial-gradient(circle at 50% 45%,#0c1626,#060a12);display:flex;align-items:center;justify-content:center}
 .reactor{position:relative;width:130px;height:130px;display:flex;align-items:center;justify-content:center}
-.reactor .ring{position:absolute;border-radius:50%;border:2px solid rgba(34,224,255,.25)}
+.reactor .ring{position:absolute;border-radius:50%;border:2px solid rgba(34,224,255,.25);will-change:transform}
+.reactor::after{content:"";position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(circle,rgba(34,224,255,.5),transparent 62%);animation:halo 2.4s ease-in-out infinite;pointer-events:none;z-index:0;will-change:transform,opacity}
 .reactor .r1{inset:0;animation:spin 7s linear infinite}
 .reactor .r2{inset:18px;border-color:rgba(255,69,200,.3);animation:spin 5s linear infinite reverse}
 .reactor .r3{inset:36px;border-color:rgba(39,242,154,.25);animation:spin 9s linear infinite}
-.reactor .orb{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--cyan) 50%,#0a4 130%);box-shadow:0 0 50px rgba(34,224,255,.8);animation:pulseorb 2.4s ease-in-out infinite}
+.reactor .orb{position:relative;z-index:1;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--cyan) 50%,#0a4 130%);box-shadow:0 0 44px rgba(34,224,255,.7);animation:pulseorb 2.4s ease-in-out infinite;will-change:transform}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulseorb{50%{transform:scale(1.14);box-shadow:0 0 70px rgba(34,224,255,1)}}
+@keyframes pulseorb{50%{transform:scale(1.13)}}
+@keyframes halo{0%,100%{opacity:.35;transform:scale(.88)}50%{opacity:.8;transform:scale(1.12)}}
 
 /* ===== marquee ===== */
 .marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;background:rgba(8,12,24,.5)}
