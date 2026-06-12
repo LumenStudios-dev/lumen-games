@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>BINARY — Twin Comets</title>
+<style>
+  :root{
+    --bg:#05070f; --panel:#0c1220; --panel2:#111a2c; --line:#1e2a44; --line2:#27375a;
+    --txt:#e9eefb; --dim:#8598bd; --dim2:#5f6f93; --cyan:#22e0ff; --mag:#ff45c8;
+    --green:#27f29a; --amber:#ffc34d; --red:#ff5470;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#22324f;border-radius:8px}
+  body{
+    background:
+      radial-gradient(1000px 600px at 25% -10%, #10203a 0%, transparent 60%),
+      radial-gradient(900px 600px at 95% 110%, #2a0a28 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt);font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;padding:14px;
+  }
+  .wrap{width:100%;max-width:1280px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px}
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .logo{font-weight:800;letter-spacing:4px;font-size:26px;background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{color:var(--dim);font-size:12px;letter-spacing:1px}
+  .chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--dim);font-size:12px;cursor:pointer;transition:.15s;user-select:none}
+  .chip:hover{color:var(--txt);border-color:var(--cyan)}
+  .online{display:flex;align-items:center;gap:6px}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:livep 1.6s infinite}
+  @keyframes livep{50%{opacity:.35}}
+  .bal{font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px}
+
+  .histbar{display:flex;gap:6px;padding:8px 12px;overflow:hidden;margin-bottom:12px;align-items:center}
+  .histbar .lab{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-right:4px;white-space:nowrap}
+  .hpill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:#0a1120;border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* 3-col layout */
+  .grid{display:grid;grid-template-columns:236px minmax(0,1fr) 296px;gap:12px;align-items:start}
+  @media(max-width:1120px){.grid{grid-template-columns:1fr}.side{order:2}.right{order:3}}
+
+  /* live bets */
+  .side{display:flex;flex-direction:column;max-height:760px}
+  .ph{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-bottom:1px solid var(--line)}
+  .ph .t{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--dim)}
+  .ph .n{font-size:12px;color:var(--txt);font-variant-numeric:tabular-nums}
+  .feed{overflow-y:auto;padding:6px 8px;flex:1}
+  .feedhead{display:grid;grid-template-columns:1fr 64px 64px;font-size:10px;color:var(--dim2);text-transform:uppercase;letter-spacing:1px;padding:2px 6px 6px}
+  .brow{display:grid;grid-template-columns:1fr 64px 64px;align-items:center;gap:4px;padding:5px 6px;border-radius:8px;font-size:12px;margin-bottom:3px;background:#0a111e}
+  .brow.me{background:rgba(34,224,255,.08);border:1px solid rgba(34,224,255,.3)}
+  .brow .who{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .av{width:18px;height:18px;border-radius:50%;flex:none;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#06101c}
+  .cd{width:6px;height:6px;border-radius:50%;flex:none}
+  .cd.A{background:var(--cyan)}.cd.B{background:var(--mag)}
+  .brow .amt{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+  .brow .mx{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim2)}
+  .brow .mx.win{color:var(--green);font-weight:700}.brow .mx.bust{color:var(--red)}
+
+  /* center stage */
+  .stage{position:relative;padding:8px 8px 0;overflow:hidden}
+  canvas{display:block;width:100%;height:430px;border-radius:11px}
+  @media(max-width:760px){canvas{height:320px}}
+  .reads{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:center;gap:40px;pointer-events:none}
+  .read{text-align:center}
+  .read .name{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.9}
+  .read .val{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;transition:transform .08s}
+  .read.vega .name,.read.vega .val{color:var(--cyan)} .read.nova .name,.read.nova .val{color:var(--mag)}
+  .read .flew{font-size:11px;color:var(--red);font-weight:700;height:13px}
+  .center{position:absolute;left:0;right:0;top:42%;text-align:center;pointer-events:none}
+  .center .big{font-size:60px;font-weight:800;letter-spacing:2px;text-shadow:0 0 30px rgba(34,224,255,.4)}
+  .center .sub{font-size:13px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
+
+  .bets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:520px){.bets{grid-template-columns:1fr}}
+  .bet{padding:13px}
+  .bet .top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .bet.vega .dot{background:var(--cyan);box-shadow:0 0 10px var(--cyan)} .bet.nova .dot{background:var(--mag);box-shadow:0 0 10px var(--mag)}
+  .bet .who{font-weight:700;letter-spacing:1px;font-size:13px} .bet.vega .who{color:var(--cyan)} .bet.nova .who{color:var(--mag)}
+  .fld{display:flex;align-items:center;gap:8px;margin:7px 0}
+  .fld label{font-size:12px;color:var(--dim);width:92px}
+  input[type=number],input[type=text]{flex:1;width:100%;background:#0a1120;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:9px 11px;font-size:14px;font-variant-numeric:tabular-nums}
+  input[type=number]{text-align:right}
+  .quick{display:flex;gap:6px;margin:4px 0 8px}
+  .quick button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:7px;padding:6px;font-size:12px;cursor:pointer}
+  .quick button:hover{color:var(--txt);border-color:var(--cyan)}
+  button.main{width:100%;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:800;letter-spacing:.5px;cursor:pointer;transition:.12s;color:#04121a}
+  button.main:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.4)}
+  .b-arm{background:linear-gradient(180deg,#5dffc0,var(--green))}
+  .b-cancel{background:linear-gradient(180deg,#ffd98a,var(--amber))}
+  .b-cash{background:linear-gradient(180deg,#5ef0ff,var(--cyan));animation:glow 1s infinite}
+  @keyframes glow{50%{box-shadow:0 0 22px rgba(34,224,255,.65)}}
+  .b-wait{background:linear-gradient(180deg,#2a3550,#1c2840);color:var(--dim)}
+  .pstat{text-align:center;font-size:12px;color:var(--dim);margin-top:8px;min-height:15px}
+
+  /* right column: stats + chat */
+  .right{display:flex;flex-direction:column;gap:12px}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+  .stat{background:#0a111e;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  .stat .k{font-size:10px;color:var(--dim2);text-transform:uppercase;letter-spacing:1px}
+  .stat .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  .chat{display:flex;flex-direction:column;height:330px}
+  .msgs{flex:1;overflow-y:auto;padding:8px 10px;font-size:13px}
+  .msg{margin-bottom:7px;line-height:1.35}
+  .msg .u{font-weight:700;margin-right:5px}
+  .msg .u.me{color:var(--cyan)} .sys{color:var(--amber);font-size:12px;font-style:italic}
+  .chatin{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+  .chatin input{flex:1}
+  .chatin button{background:var(--cyan);border:none;color:#04121a;border-radius:9px;padding:0 14px;font-weight:800;cursor:pointer}
+
+  .foot{display:flex;justify-content:space-between;gap:14px;margin-top:12px;padding:0 4px;flex-wrap:wrap}
+  .foot .s{font-size:12px;color:var(--dim)} .foot .s b{color:var(--txt);font-variant-numeric:tabular-nums}
+  .foot .s b.pos{color:var(--green)} .foot .s b.neg{color:var(--red)}
+
+  .modal{position:fixed;inset:0;background:rgba(3,6,12,.8);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .modal.open{display:flex}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:600px;width:100%;padding:24px;max-height:86vh;overflow:auto}
+  .card h3{margin:0 0 6px} .card p,.card li{color:var(--dim);font-size:14px;line-height:1.6}
+  .card code{background:#0a1120;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--cyan);word-break:break-all}
+  .close{float:right;cursor:pointer;color:var(--dim);font-size:22px;line-height:1}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}.kv span:nth-child(odd){color:var(--dim)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--cyan);border-radius:12px;padding:11px 18px;opacity:0;transition:.3s;pointer-events:none;z-index:60;font-size:14px}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">BINARY</div><div class="tag">twin comets · cash out before they burn</div></div>
+    <div class="chips">
+      <div class="chip online"><span class="pulse"></span><span id="online">1,284</span> online</div>
+      <div class="chip">Balance: <span class="bal" id="bal">1,000.00</span></div>
+      <div class="chip" id="soundBtn">🔊 Sound</div>
+      <div class="chip" onclick="openModal('fairModal')">⚡ Fair</div>
+      <div class="chip" onclick="openModal('infoModal')">ℹ Info</div>
+    </div>
+  </header>
+
+  <div class="panel histbar" id="histbar"><span class="lab">Last flights</span></div>
+
+  <div class="grid">
+    <!-- LEFT: live bets -->
+    <div class="panel side">
+      <div class="ph"><span class="t">Live Bets</span><span class="n"><span id="betCount">0</span> · <span id="betTotal">0</span></span></div>
+      <div class="feedhead"><span>Player</span><span style="text-align:right">Bet</span><span style="text-align:right">Mult</span></div>
+      <div class="feed" id="feed"></div>
+    </div>
+
+    <!-- CENTER: stage + controls -->
+    <div>
+      <div class="panel stage">
+        <div class="reads">
+          <div class="read vega"><div class="name">◆ Vega</div><div class="val" id="valA">1.00×</div><div class="flew" id="flewA"></div></div>
+          <div class="read nova"><div class="name">Nova ◆</div><div class="val" id="valB">1.00×</div><div class="flew" id="flewB"></div></div>
+        </div>
+        <div class="center" id="center"><div class="big" id="centerBig"></div><div class="sub" id="centerSub"></div></div>
+        <canvas id="cv"></canvas>
+      </div>
+
+      <div class="bets">
+        <div class="panel bet vega" data-r="A">
+          <div class="top"><span class="dot"></span><span class="who">COMET VEGA</span></div>
+          <div class="fld"><label>Stake</label><input type="number" class="amt" value="10" min="0.1" step="0.1"></div>
+          <div class="quick"><button data-q="0.5">½</button><button data-q="2">2×</button><button data-q="10">10</button><button data-q="50">50</button></div>
+          <div class="fld"><label>Auto cash @</label><input type="number" class="auto" placeholder="off" min="1.01" step="0.01"></div>
+          <button class="main b-arm">BET</button>
+          <div class="pstat"></div>
+        </div>
+        <div class="panel bet nova" data-r="B">
+          <div class="top"><span class="dot"></span><span class="who">COMET NOVA</span></div>
+          <div class="fld"><label>Stake</label><input type="number" class="amt" value="10" min="0.1" step="0.1"></div>
+          <div class="quick"><button data-q="0.5">½</button><button data-q="2">2×</button><button data-q="10">10</button><button data-q="50">50</button></div>
+          <div class="fld"><label>Auto cash @</label><input type="number" class="auto" placeholder="off" min="1.01" step="0.01"></div>
+          <button class="main b-arm">BET</button>
+          <div class="pstat"></div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <div class="s">RTP <b>99.00%</b></div>
+        <div class="s">Flights <b id="played">0</b></div>
+        <div class="s">Wagered <b id="wagered">0.00</b></div>
+        <div class="s">Returned <b id="returned">0.00</b></div>
+        <div class="s">Net <b id="net">0.00</b></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: stats + chat -->
+    <div class="right">
+      <div class="panel">
+        <div class="ph"><span class="t">Live Stats</span></div>
+        <div class="statgrid">
+          <div class="stat"><div class="k">Round wager</div><div class="v" id="sWager">0</div></div>
+          <div class="stat"><div class="k">Round bets</div><div class="v" id="sBets">0</div></div>
+          <div class="stat"><div class="k">Top win / round</div><div class="v" style="color:var(--green)" id="sTopRound">0</div></div>
+          <div class="stat"><div class="k">Top win / session</div><div class="v" style="color:var(--amber)" id="sTopSess">0</div></div>
+          <div class="stat"><div class="k">Avg crash (50)</div><div class="v" id="sAvg">—</div></div>
+          <div class="stat"><div class="k">Best crash</div><div class="v" style="color:var(--cyan)" id="sBest">—</div></div>
+        </div>
+      </div>
+      <div class="panel chat">
+        <div class="ph"><span class="t">Chat</span><span class="n" id="chatOnline">1.2k</span></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="chatin">
+          <input type="text" id="chatInput" maxlength="120" placeholder="Say something…">
+          <button id="chatSend">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- modals -->
+<div class="modal" id="fairModal"><div class="card">
+  <span class="close" onclick="closeModal('fairModal')">×</span>
+  <h3>⚡ Provably Fair</h3>
+  <p>Each flight's two crash points come from <code>HMAC-SHA256(serverSeed, clientSeed:nonce:cursor)</code>.
+     Server seed is committed (hashed) before play, revealed on rotation.</p>
+  <div class="kv">
+    <span>Server seed hash</span><code id="seedHash">—</code>
+    <span>Client seed</span><span><input id="clientSeed" type="text" value="player-seed-1" style="background:#0a1120;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 9px;font-size:12px;width:170px"></span>
+    <span>Nonce</span><code id="nonceShow">0</code>
+    <span>Revealed seed</span><code id="seedReveal">(hidden until rotated)</code>
+  </div>
+  <p><button class="chip" onclick="rotateSeed()">↻ Reveal &amp; rotate server seed</button></p>
+  <p style="font-size:12px"><code>M = floor(100·RTP/(1−U))/100</code>, U∈[0,1) from the hash ⇒ <code>P(M≥t)=RTP/t</code>: every cash-out target has identical EV = RTP.</p>
+</div></div>
+<div class="modal" id="infoModal"><div class="card">
+  <span class="close" onclick="closeModal('infoModal')">×</span>
+  <h3>BINARY — Operator Brief</h3>
+  <p><b>Category:</b> Crash / instant. <b>RTP:</b> 99% (tunable). <b>Round:</b> ~5.5s betting + flight.</p>
+  <p><b>Twist:</b> two independent comets per flight = built-in hedging + race-style spectator hook on top of trusted single-curve crash math. Includes live bet feed, chat &amp; live stats (simulated here) ready to wire to a real socket layer.</p>
+  <ul>
+    <li>Two i.i.d. fair crash draws per flight; edge via instant-crash mass at 1.00×.</li>
+    <li>Heavy-tail crash distribution <code>P(M≥t)=RTP/t</code>, twinned.</li>
+    <li>Auto-cashout per slot; commit–reveal provable fairness.</li>
+  </ul>
+  <p style="font-size:12px">Front-end demo. Social feed/chat are client-simulated; RNG &amp; resolution move server-side in production.</p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const CFG={ startBalance:1000, rtp:0.99, growth:0.115, bettingMs:5500, gapMs:2600 };
+
+/* ===================== CRYPTO (file:// fallback) ===================== */
+const enc=new TextEncoder();
+const HAS_SUBTLE=!!(window.crypto&&crypto.subtle);
+const hexs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+function randHex(n){const a=new Uint8Array(n);(window.crypto||{getRandomValues:x=>{for(let i=0;i<x.length;i++)x[i]=Math.random()*256|0;return x}}).getRandomValues(a);return hexs(a.buffer)}
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+async function sha256hex(s){if(HAS_SUBTLE)return hexs(await crypto.subtle.digest('SHA-256',enc.encode(s)));return ('0000000'+fnv('s:'+s).toString(16)).slice(-8).repeat(8)}
+async function hmac(k,m){
+  if(HAS_SUBTLE){const key=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);return new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(m)))}
+  const r=mulberry(fnv(k+'|'+m)),o=new Uint8Array(32);for(let i=0;i<32;i++)o[i]=r()*256|0;return o;
+}
+async function genFloats(n){const out=[];let c=0;while(out.length<n){const b=await hmac(serverSeed,`${$('clientSeed').value}:${nonce}:${c}`);for(let i=0;i+4<=b.length&&out.length<n;i+=4){out.push((((b[i]<<24)>>>0)+(b[i+1]<<16)+(b[i+2]<<8)+b[i+3])/4294967296)}c++}return out}
+function crashFromU(u){const raw=CFG.rtp/(1-Math.min(0.99999999,u));return raw<1?1.00:Math.floor(raw*100)/100}
+
+/* ===================== STATE ===================== */
+let balance,serverSeed,serverHashHex,nonce=0;
+let phase='betting',phaseEndsAt=0,flightStart=0,lastBeepSec=99;
+let comets={A:{crash:1,crashT:0,flew:false,exploded:false},B:{crash:1,crashT:0,flew:false,exploded:false}};
+let sess={played:0,wagered:0,returned:0,topRound:0,topSess:0};
+let P={A:mkPanel('A'),B:mkPanel('B')};
+function mkPanel(r){return{rocket:r,amount:0,auto:0,status:'idle',cashAt:0}}
+let crashHist=[]; // numeric crash points (both comets)
+let feed=[], feedDirty=true;
+
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0=n=>Math.round(n).toLocaleString();
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1700)}
+function setBal(v){balance=v;$('bal').textContent=fmt(v)}
+
+/* ===================== AUDIO (WebAudio, synthesized) ===================== */
+let actx=null, master=null, muted=false, engine=null;
+function audioInit(){
+  if(actx)return;
+  try{actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=muted?0:0.5;master.connect(actx.destination);}catch(e){}
+}
+function tone(freq,dur,type='sine',vol=0.3,slideTo=null){
+  if(!actx||muted)return;
+  const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(freq,actx.currentTime);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,actx.currentTime+dur);
+  g.gain.setValueAtTime(vol,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+  o.connect(g);g.connect(master);o.start();o.stop(actx.currentTime+dur+0.02);
+}
+function noiseBurst(dur=0.4,vol=0.4){
+  if(!actx||muted)return;
+  const n=Math.floor(actx.sampleRate*dur),buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+  const src=actx.createBufferSource();src.buffer=buf;const g=actx.createGain();g.gain.value=vol;
+  const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1800,actx.currentTime);f.frequency.exponentialRampToValueAtTime(200,actx.currentTime+dur);
+  src.connect(f);f.connect(g);g.connect(master);src.start();
+}
+function sndClick(){tone(420,0.05,'square',0.12)}
+function sndBeep(){tone(880,0.08,'sine',0.18)}
+function sndLaunch(){tone(160,0.5,'sawtooth',0.25,640);noiseBurst(0.3,0.25)}
+function sndCash(){tone(660,0.09,'sine',0.3);setTimeout(()=>tone(990,0.16,'sine',0.3),80)}
+function sndCrash(){noiseBurst(0.5,0.5);tone(220,0.4,'sawtooth',0.2,60)}
+function engineStart(){if(!actx||muted)return;engineStop();engine={o:actx.createOscillator(),g:actx.createGain()};
+  engine.o.type='sawtooth';engine.o.frequency.value=120;engine.g.gain.value=0.05;
+  const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=600;
+  engine.o.connect(f);f.connect(engine.g);engine.g.connect(master);engine.o.start();}
+function engineSet(m){if(engine)try{engine.o.frequency.setTargetAtTime(120+Math.min(m,40)*40,actx.currentTime,0.05)}catch(e){}}
+function engineStop(){if(engine){try{engine.g.gain.setTargetAtTime(0.0001,actx.currentTime,0.05);engine.o.stop(actx.currentTime+0.2)}catch(e){}engine=null}}
+$('soundBtn').addEventListener('click',()=>{audioInit();muted=!muted;if(master)master.gain.value=muted?0:0.5;$('soundBtn').textContent=muted?'🔇 Muted':'🔊 Sound'});
+addEventListener('pointerdown',audioInit,{once:true});
+
+/* ===================== CANVAS / GRAPHICS ===================== */
+const cv=$('cv'),ctx=cv.getContext('2d');let W,H,DPR,stars=[],neb=[],parts=[],shoot=null,launchFlash=0;
+function resize(){
+  DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  stars=Array.from({length:120},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,a:Math.random()*.6+.2,tw:Math.random()*6.28,sp:Math.random()*2+.5}));
+  neb=[{x:W*0.2,y:H*0.3,r:W*0.4,c:'34,224,255'},{x:W*0.85,y:H*0.7,r:W*0.4,c:'255,69,200'}];
+}
+addEventListener('resize',resize);
+function curveM(t){return Math.exp(CFG.growth*t)}
+function tForM(m){return Math.log(m)/CFG.growth}
+const PAD=34;
+let origin={x:PAD,y:0};
+
+function spawnParts(x,y,col,n,spread,speed,life){
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*speed;
+    parts.push({x,y,vx:Math.cos(a)*s*spread,vy:Math.sin(a)*s*spread-0.3,life,max:life,size:Math.random()*2.5+1,col});}
+}
+function drawBg(t){
+  // nebula
+  for(const nb of neb){const g=ctx.createRadialGradient(nb.x,nb.y,0,nb.x,nb.y,nb.r);
+    g.addColorStop(0,`rgba(${nb.c},0.10)`);g.addColorStop(1,`rgba(${nb.c},0)`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  // stars (twinkle)
+  for(const s of stars){const a=s.a*(0.6+0.4*Math.sin(t*s.sp+s.tw));ctx.globalAlpha=a;ctx.fillStyle='#cfe0ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  // occasional shooting star
+  if(!shoot&&Math.random()<0.004)shoot={x:Math.random()*W,y:Math.random()*H*0.4,len:60+Math.random()*60,life:1};
+  if(shoot){const dx=shoot.len,dy=shoot.len*0.4;ctx.globalAlpha=shoot.life*0.6;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(shoot.x,shoot.y);ctx.lineTo(shoot.x-dx,shoot.y-dy);ctx.stroke();ctx.globalAlpha=1;
+    shoot.x+=6;shoot.y+=2.4;shoot.life-=0.02;if(shoot.life<=0)shoot=null;}
+}
+function drawGrid(sx,sy,yMax){
+  ctx.strokeStyle='rgba(120,140,180,.10)';ctx.lineWidth=1;ctx.fillStyle='rgba(150,170,210,.45)';ctx.font='10px Segoe UI';
+  const marks=[1,1.5,2,3,5,8,13,21,34,55,100];
+  for(const m of marks){if(m>yMax*1.02)break;const y=sy(m);ctx.beginPath();ctx.moveTo(PAD,y);ctx.lineTo(W-6,y);ctx.stroke();ctx.fillText(m.toFixed(m<10?1:0)+'×',4,y-2);}
+}
+function drawComet(k,sx,sy,tNow){
+  const c=comets[k],col=k==='A'?'34,224,255':'255,69,200';
+  const tEnd=c.flew?c.crashT:tNow;
+  // build path
+  const pts=[];const N=70;for(let i=0;i<=N;i++){const t=tEnd*i/N;pts.push([sx(t),sy(curveM(t))]);}
+  const head=pts[pts.length-1];
+  // outer bloom
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.lineWidth=12;ctx.strokeStyle=`rgba(${col},${c.flew?0.04:0.12})`;ctx.shadowBlur=c.flew?0:26;ctx.shadowColor=`rgba(${col},1)`;ctx.stroke();
+  // gradient core stroke (fade from tail to head)
+  const grad=ctx.createLinearGradient(pts[0][0],pts[0][1],head[0],head[1]);
+  grad.addColorStop(0,`rgba(${col},0)`);grad.addColorStop(0.6,`rgba(${col},${c.flew?0.25:0.7})`);grad.addColorStop(1,c.flew?`rgba(255,84,112,0.8)`:`rgba(${col},1)`);
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.lineWidth=c.flew?2:3.4;ctx.strokeStyle=grad;ctx.stroke();ctx.shadowBlur=0;
+  if(c.flew){
+    if(!c.exploded){c.exploded=true;spawnParts(head[0],head[1],`255,84,112`,46,1.6,7,26);spawnParts(head[0],head[1],`255,200,120`,20,1.2,5,22);sndCrash();}
+    ctx.fillStyle='#ff5470';ctx.font='bold 12px Segoe UI';ctx.fillText('✦ flew '+c.crash.toFixed(2)+'×',head[0]-22,head[1]-12);
+    return;
+  }
+  // ember trail
+  spawnParts(head[0],head[1],col,1,0.5,1.5,16);
+  // head glow
+  const hr=15;const hg=ctx.createRadialGradient(head[0],head[1],0,head[0],head[1],hr);
+  hg.addColorStop(0,'rgba(255,255,255,0.95)');hg.addColorStop(0.35,`rgba(${col},0.9)`);hg.addColorStop(1,`rgba(${col},0)`);
+  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(head[0],head[1],hr,0,7);ctx.fill();
+  // core
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(head[0],head[1],3.2,0,7);ctx.fill();
+  // rotating flare
+  const rot=tNow*3;ctx.save();ctx.translate(head[0],head[1]);ctx.rotate(rot);ctx.strokeStyle=`rgba(${col},0.7)`;ctx.lineWidth=1.4;
+  for(let a=0;a<4;a++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-(hr+6+(a%2?3:8)));ctx.stroke();}
+  ctx.restore();
+}
+function drawIdleComets(t){
+  // launch pad glow at origin during betting
+  const ox=PAD,oy=H-PAD;origin={x:ox,y:oy};
+  [['A','34,224,255',-7],['B','255,69,200',7]].forEach(([k,col,dx])=>{
+    const x=ox+18+dx*0,y=oy-6+ (k==='A'?-2:2);
+    const pr=6+Math.sin(t*3+(k==='A'?0:1.6))*1.6;
+    const g=ctx.createRadialGradient(x,y,0,x,y,14);g.addColorStop(0,'rgba(255,255,255,0.9)');g.addColorStop(0.4,`rgba(${col},0.8)`);g.addColorStop(1,`rgba(${col},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,pr+6,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill();
+  });
+}
+function updateParts(){
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.05;p.life--;if(p.life<=0){parts.splice(i,1);continue;}
+    const a=p.life/p.max;ctx.globalAlpha=a;ctx.fillStyle=`rgba(${p.col},${a})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size*a,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  if(parts.length>600)parts.splice(0,parts.length-600);
+}
+function draw(){
+  const tSec=performance.now()/1000;
+  ctx.clearRect(0,0,W,H);
+  drawBg(tSec);
+  const tNow=phase==='flying'?(performance.now()-flightStart)/1000:0;
+  let lead=1;for(const k of ['A','B']){const c=comets[k];const sh=c.flew?c.crash:curveM(tNow);if(sh>lead)lead=sh;}
+  const xMax=Math.max(4,tNow*1.16);
+  const yMax=Math.max(2.4,lead*1.3);
+  const sx=t=>PAD+(t/xMax)*(W-PAD-8);
+  const sy=m=>H-PAD-(Math.log(m)/Math.log(yMax))*(H-2*PAD);
+  drawGrid(sx,sy,yMax);
+  ctx.strokeStyle='rgba(120,140,180,.18)';ctx.beginPath();ctx.moveTo(PAD,sy(1));ctx.lineTo(W-6,sy(1));ctx.stroke();
+  if(phase==='flying'){for(const k of ['A','B'])drawComet(k,sx,sy,tNow);}
+  else if(phase==='betting'){drawIdleComets(tSec);}
+  else {for(const k of ['A','B'])if(comets[k].flew)drawComet(k,sx,sy,tNow);} // ended: show frozen
+  updateParts();
+  if(launchFlash>0){ctx.globalAlpha=launchFlash*0.5;const g=ctx.createRadialGradient(origin.x,origin.y,0,origin.x,origin.y,W*0.6);g.addColorStop(0,'rgba(255,255,255,0.9)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;launchFlash*=0.88;}
+}
+
+/* ===================== LOOP / PHASES ===================== */
+function tick(){
+  const now=performance.now();
+  if(phase==='betting'){
+    const left=Math.max(0,(phaseEndsAt-now)/1000);
+    $('centerBig').textContent=left<=3.99?Math.ceil(left):'';
+    $('centerSub').textContent=left<=3.99?'launching':'place your bets · '+left.toFixed(1)+'s';
+    $('valA').textContent='1.00×';$('valB').textContent='1.00×';
+    const sec=Math.ceil(left);if(sec<=3&&sec>0&&sec!==lastBeepSec){lastBeepSec=sec;sndBeep();}
+    if(now>=phaseEndsAt)startFlight();
+  }else if(phase==='flying'){
+    const t=(now-flightStart)/1000;const m=curveM(t);
+    engineSet(m);
+    for(const k of ['A','B']){
+      const c=comets[k],pn=P[k];
+      if(!c.flew&&t>=c.crashT){c.flew=true;$('flew'+k).textContent='FLEW @ '+c.crash.toFixed(2)+'×';if(pn.status==='active'){pn.status='lost';renderPanel(k);}}
+      if(pn.status==='active'&&pn.auto>1&&!c.flew&&m>=pn.auto&&pn.auto<=c.crash)cashPanel(k,pn.auto,true);
+      const sh=c.flew?c.crash:m;
+      const e=$('val'+k);e.textContent=sh.toFixed(2)+'×';e.style.color=c.flew?'#ff5470':(k==='A'?'#22e0ff':'#ff45c8');
+      if(!c.flew){e.style.transform='scale('+(1+Math.min(0.25,(m-1)*0.02))+')';}
+    }
+    updateBotsLive(m);
+    if(comets.A.flew&&comets.B.flew){$('centerBig').textContent='';$('centerSub').textContent='';engineStop();endFlight();}
+  }
+  if(feedDirty){renderFeed();feedDirty=false;}
+  draw();
+}
+
+function enterBetting(){
+  phase='betting';phaseEndsAt=performance.now()+CFG.bettingMs;lastBeepSec=99;
+  comets.A={crash:1,crashT:0,flew:false,exploded:false};comets.B={crash:1,crashT:0,flew:false,exploded:false};
+  $('flewA').textContent='';$('flewB').textContent='';$('valA').style.transform='';$('valB').style.transform='';
+  for(const k of ['A','B']){const p=P[k];if(p.status==='cashed'||p.status==='lost'||p.status==='active')p.status='idle';renderPanel(k);}
+  spawnRoundBots();
+  sess.topRound=0;$('sTopRound').textContent='0';
+  updateStats();
+}
+async function startFlight(){
+  if(phase!=='betting')return;phase='launching';
+  nonce++;$('nonceShow').textContent=nonce;
+  const f=await genFloats(4);
+  comets.A.crash=crashFromU(f[0]);comets.A.crashT=tForM(comets.A.crash);
+  comets.B.crash=crashFromU(f[1]);comets.B.crashT=tForM(comets.B.crash);
+  for(const k of ['A','B']){const p=P[k];if(p.status==='armed'){p.status='active';p.auto=readAuto(k);renderPanel(k);}}
+  flightStart=performance.now();phase='flying';launchFlash=1;sndLaunch();engineStart();
+  spawnParts(origin.x,origin.y,'34,224,255',24,1.4,6,22);spawnParts(origin.x,origin.y,'255,69,200',24,1.4,6,22);
+}
+function endFlight(){
+  phase='ended';sess.played++;
+  crashHist.push(comets.A.crash,comets.B.crash);if(crashHist.length>50)crashHist.splice(0,crashHist.length-50);
+  pushHistory();maybeChatReact();syncSession();updateStats();
+  setTimeout(enterBetting,CFG.gapMs);
+}
+
+/* ===================== PLAYER PANELS ===================== */
+function panelEl(k){return document.querySelector(`.bet[data-r="${k}"]`)}
+function readAmt(k){return parseFloat(panelEl(k).querySelector('.amt').value)||0}
+function readAuto(k){const v=parseFloat(panelEl(k).querySelector('.auto').value);return v>1?v:0}
+function armPanel(k){
+  const amt=readAmt(k);if(!(amt>0)){toast('Enter a stake');return;}if(amt>balance){toast('Insufficient balance');return;}
+  setBal(balance-amt);sess.wagered+=amt;syncSession();
+  const p=P[k];p.amount=amt;p.auto=readAuto(k);p.status='armed';renderPanel(k);feedDirty=true;sndClick();
+}
+function cancelPanel(k){const p=P[k];if(p.status!=='armed')return;setBal(balance+p.amount);sess.wagered-=p.amount;syncSession();p.status='idle';renderPanel(k);feedDirty=true;sndClick();}
+function cashPanel(k,mult,auto){
+  const p=P[k];if(p.status!=='active')return;
+  const win=Math.floor(p.amount*mult*100)/100;
+  setBal(balance+win);sess.returned+=win;p.status='cashed';p.cashAt=mult;renderPanel(k);
+  if(win>sess.topRound){sess.topRound=win;$('sTopRound').textContent=fmt0(win);}
+  if(win>sess.topSess){sess.topSess=win;$('sTopSess').textContent=fmt0(win);}
+  syncSession();feedDirty=true;sndCash();
+  if(!auto)toast(`Cashed ${k==='A'?'Vega':'Nova'} @ ${mult.toFixed(2)}× = ${fmt(win)}`);
+  if(mult>=5)addMsg('You','cashed '+(k==='A'?'Vega':'Nova')+' @ '+mult.toFixed(2)+'× 🚀',true);
+}
+function onMain(k){const p=P[k];
+  if(phase==='flying'&&p.status==='active'){cashPanel(k,curveM((performance.now()-flightStart)/1000),false);return;}
+  if(p.status==='armed'){cancelPanel(k);return;}
+  if(p.status==='idle'){armPanel(k);return;}
+}
+function renderPanel(k){
+  const el=panelEl(k),btn=el.querySelector('.main'),st=el.querySelector('.pstat'),p=P[k];
+  btn.className='main';btn.disabled=false;
+  if(p.status==='idle'){btn.classList.add('b-arm');btn.textContent=(phase==='flying'||phase==='ended'||phase==='launching')?'BET (next)':'BET';st.textContent='';}
+  else if(p.status==='armed'){btn.classList.add('b-cancel');btn.textContent='CANCEL';st.textContent='armed — waiting for launch';}
+  else if(p.status==='active'){btn.classList.add('b-cash');btn.textContent='CASH OUT';st.textContent=p.auto>1?('auto @ '+p.auto.toFixed(2)+'×'):'';}
+  else if(p.status==='cashed'){btn.classList.add('b-wait');btn.disabled=true;btn.textContent='CASHED '+p.cashAt.toFixed(2)+'×';st.innerHTML=`<span style="color:var(--green)">won ${fmt(Math.floor(p.amount*p.cashAt*100)/100)}</span>`;}
+  else if(p.status==='lost'){btn.classList.add('b-wait');btn.disabled=true;btn.textContent='BURNED';st.innerHTML=`<span style="color:var(--red)">−${fmt(p.amount)}</span>`;}
+}
+
+/* ===================== BOTS / LIVE BETS ===================== */
+const NAMES=['Zypher','luna_88','CryptoKid','MoonGoblin','vega_lover','Nina','RocketRon','x_AETHER','Slowhand','degenDan','Mai','PixelPaul','Orbit','star_seed','BetBuddy','Kaito','frostbyte','Nova_Q','HighRoller','tiltLord','sunny','GG_easy','Mr_Cashout','aria','voidwalker','Pip','redshift','quasar9','Mika','no_brakes','EchoFox','Byte','solara','Tariq','wenLambo','glitch','Yuki','comet_chaser','Dre','Noor'];
+function av(name){const h=fnv(name)%360;return `hsl(${h} 70% 55%)`;}
+function pickAmt(){const r=Math.random();const set=r<.55?[1,2,5,10,20]:r<.88?[25,50,100,150]:[250,500,1000];return set[Math.floor(Math.random()*set.length)];}
+function pickTarget(){return Math.round((1.08+Math.pow(Math.random(),2.3)*11)*100)/100;}
+function spawnRoundBots(){
+  const n=7+Math.floor(Math.random()*22);
+  const bots=[];const used=new Set();
+  for(let i=0;i<n;i++){let nm;do{nm=NAMES[Math.floor(Math.random()*NAMES.length)]}while(used.has(nm)&&used.size<NAMES.length);used.add(nm);
+    bots.push({name:nm,me:false,rocket:Math.random()<0.5?'A':'B',amount:pickAmt(),target:pickTarget(),status:'live',mult:0});}
+  feed=bots;feedDirty=true;updateStats();
+}
+function updateBotsLive(m){
+  for(const b of feed){if(b.me||b.status!=='live')continue;const c=comets[b.rocket];
+    if(c.flew){b.status='bust';feedDirty=true;}
+    else if(m>=b.target){b.status='cashed';b.mult=b.target;feedDirty=true;
+      const win=b.amount*b.target;if(b.target>=10)addMsg(b.name,'cashed '+b.target.toFixed(2)+'× 🤑');}
+  }
+}
+function feedRows(){
+  // player active/armed first
+  const rows=[];
+  for(const k of ['A','B']){const p=P[k];if(p.status==='armed'||p.status==='active'||p.status==='cashed'||p.status==='lost'){
+    rows.push({name:'You',me:true,rocket:k,amount:p.amount,status:p.status==='armed'?'live':(p.status==='active'?'live':(p.status==='cashed'?'cashed':'bust')),mult:p.cashAt});}}
+  return rows.concat(feed);
+}
+function renderFeed(){
+  const rows=feedRows();
+  const total=rows.reduce((s,r)=>s+r.amount,0);
+  $('betCount').textContent=rows.length;$('betTotal').textContent=fmt0(total);
+  $('sBets').textContent=rows.length;$('sWager').textContent=fmt0(total);
+  $('feed').innerHTML=rows.map(r=>{
+    const mx = r.status==='cashed'?`<span class="mx win">${(r.mult||0).toFixed(2)}×</span>`
+            : r.status==='bust'?`<span class="mx bust">burned</span>`
+            : `<span class="mx">—</span>`;
+    return `<div class="brow${r.me?' me':''}">
+      <span class="who"><span class="cd ${r.rocket}"></span><span class="av" style="background:${r.me?'#22e0ff':av(r.name)}">${(r.name[0]||'?').toUpperCase()}</span>${r.name}</span>
+      <span class="amt">${fmt0(r.amount)}</span>${mx}</div>`;
+  }).join('');
+}
+
+/* ===================== STATS ===================== */
+function updateStats(){
+  if(crashHist.length){const avg=crashHist.reduce((a,b)=>a+b,0)/crashHist.length;$('sAvg').textContent=avg.toFixed(2)+'×';
+    $('sBest').textContent=Math.max(...crashHist).toFixed(2)+'×';}
+}
+function syncSession(){
+  $('played').textContent=sess.played;$('wagered').textContent=fmt(sess.wagered);$('returned').textContent=fmt(sess.returned);
+  const net=sess.returned-sess.wagered,ne=$('net');ne.textContent=(net>=0?'+':'')+fmt(net);ne.className=net>=0?'pos':'neg';
+}
+function pushHistory(){
+  const bar=$('histbar');
+  [['A',comets.A.crash],['B',comets.B.crash]].forEach(([k,m])=>{
+    const pill=document.createElement('span');pill.className='hpill';const col=k==='A'?'var(--cyan)':'var(--mag)';
+    pill.style.color=m<2?'#ff8aa0':col;pill.style.borderColor=m>=10?col:'var(--line)';
+    pill.textContent='◆ '+m.toFixed(2)+'×';bar.appendChild(pill);
+  });
+  while(bar.querySelectorAll('.hpill').length>16)bar.querySelector('.hpill').remove();
+}
+
+/* ===================== CHAT ===================== */
+const CHAT_LINES=['anyone else all in on Vega?','Nova always burns early lol','that 12x was insane','gg','one more flight then sleep','cash out earlier man 😅','i felt that crash','green day finally','vega carrying me today','who let nova cook','auto @ 2x gang','big one coming i can feel it','rip my stake','lets gooo','patience pays','tilted ngl','to the moon 🚀','that was clean'];
+function addMsg(user,text,me){
+  const m=$('msgs');const d=document.createElement('div');d.className='msg';
+  d.innerHTML=`<span class="u ${me?'me':''}" style="color:${me?'var(--cyan)':av(user)}">${user}</span>${text.replace(/[<>]/g,'')}`;
+  m.appendChild(d);while(m.children.length>60)m.removeChild(m.firstChild);m.scrollTop=m.scrollHeight;
+}
+function addSys(text){const m=$('msgs');const d=document.createElement('div');d.className='msg sys';d.textContent='✦ '+text;m.appendChild(d);while(m.children.length>60)m.removeChild(m.firstChild);m.scrollTop=m.scrollHeight;}
+function botChat(){addMsg(NAMES[Math.floor(Math.random()*NAMES.length)],CHAT_LINES[Math.floor(Math.random()*CHAT_LINES.length)]);}
+function maybeChatReact(){
+  const big=Math.max(comets.A.crash,comets.B.crash);
+  if(big>=10)addSys((comets.A.crash>=comets.B.crash?'Vega':'Nova')+' flew to '+big.toFixed(2)+'×!');
+  else if(Math.max(comets.A.crash,comets.B.crash)<1.3)addSys('double early burn 💀');
+}
+$('chatSend').addEventListener('click',sendChat);
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+function sendChat(){const v=$('chatInput').value.trim();if(!v)return;addMsg('You',v,true);$('chatInput').value='';}
+
+/* ===================== PROVABLY FAIR / MODALS ===================== */
+async function newSeed(){serverSeed=randHex(32);serverHashHex=await sha256hex(serverSeed);$('seedHash').textContent=serverHashHex;$('seedReveal').textContent='(hidden until rotated)';}
+async function rotateSeed(){$('seedReveal').textContent=serverSeed;toast('Seed revealed — verify the hash');await newSeed();nonce=0;$('nonceShow').textContent=0;}
+function openModal(id){$(id).classList.add('open')}function closeModal(id){$(id).classList.remove('open')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+/* ===================== WIRE UP ===================== */
+document.querySelectorAll('.bet').forEach(el=>{const k=el.dataset.r;
+  el.querySelector('.main').addEventListener('click',()=>onMain(k));
+  el.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{const amt=el.querySelector('.amt');const q=parseFloat(b.dataset.q);amt.value=(q<1?Math.max(0.1,(parseFloat(amt.value)||0)*q):q).toFixed(2);sndClick();}));
+});
+
+/* ===================== INIT ===================== */
+(async function(){
+  setBal(CFG.startBalance);await newSeed();resize();
+  // seed chat + online drift
+  ['gl everyone','first!','vega looking spicy'].forEach((t,i)=>addMsg(NAMES[i],t));
+  setInterval(()=>{if(Math.random()<0.7)botChat();},2600);
+  setInterval(()=>{const base=1200+Math.round(Math.sin(Date.now()/60000)*120);const o=base+Math.floor(Math.random()*90);$('online').textContent=o.toLocaleString();$('chatOnline').textContent=(o/1000).toFixed(1)+'k';},3000);
+  enterBetting();
+  setInterval(tick,33);
+})();
+</script>
+</body>
+</html>

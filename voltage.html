@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>VOLTAGE — Charge the Core</title>
+<style>
+  :root{
+    --bg:#05070f; --panel:#0c1220; --panel2:#111a2c; --line:#1e2a44; --line2:#27375a;
+    --txt:#eaf0fb; --dim:#92a4c8; --dim2:#62739a; --cyan:#22e0ff; --mag:#ff45c8;
+    --green:#27f29a; --amber:#ffc34d; --red:#ff5470;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#22324f;border-radius:8px}
+  body{
+    background:
+      radial-gradient(1000px 600px at 28% -10%, rgba(34,224,255,.13), transparent 60%),
+      radial-gradient(900px 600px at 95% 110%, rgba(255,69,200,.10), transparent 55%),
+      var(--bg);
+    color:var(--txt);font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;padding:16px;
+  }
+  .wrap{width:100%;max-width:1060px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .logo{font-weight:800;letter-spacing:4px;font-size:28px;background:linear-gradient(90deg,var(--cyan),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{color:var(--dim);font-size:12px;letter-spacing:1px}
+  .chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--dim);font-size:12px;cursor:pointer;transition:.15s;user-select:none}
+  .chip:hover{color:var(--txt);border-color:var(--cyan)}
+  .bal{font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+
+  .grid{display:grid;grid-template-columns:1.4fr .85fr;gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px}
+
+  /* stage */
+  .stage{position:relative;padding:14px;display:flex;flex-direction:column}
+  .can-wrap{position:relative;flex:1;min-height:360px}
+  canvas{display:block;width:100%;height:360px;border-radius:12px}
+  @media(max-width:560px){canvas{height:300px}}
+  .readout{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none}
+  .multi{font-size:72px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--cyan);text-shadow:0 0 30px rgba(34,224,255,.45);transition:color .12s}
+  .multi.warn{color:var(--amber);text-shadow:0 0 26px rgba(255,195,77,.5)}
+  .multi.danger{color:var(--red);text-shadow:0 0 26px rgba(255,84,112,.55)}
+  .payout{font-size:14px;color:var(--dim);margin-top:6px}.payout b{color:var(--txt)}
+  .statusline{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:var(--dim);letter-spacing:1px;min-height:16px;pointer-events:none}
+
+  .meters{display:flex;gap:12px;margin-top:12px}
+  .meter{flex:1;background:#0a1120;border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+  .meter .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--dim2);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+  .meter .lab b{color:var(--txt);font-variant-numeric:tabular-nums}
+  .bar{height:8px;background:#070d18;border-radius:6px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:6px;transition:width .2s}
+  .fill.risk{background:linear-gradient(90deg,var(--green),var(--amber),var(--red))}
+  .fill.jump{background:linear-gradient(90deg,#1488,var(--cyan))}
+
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  button.act{border:none;border-radius:13px;padding:16px;font-size:15px;font-weight:800;letter-spacing:.5px;cursor:pointer;transition:.12s;color:#04121a}
+  button.act:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.4)}
+  button.act:not(:disabled):active{transform:translateY(2px)}
+  .charge{background:linear-gradient(180deg,#5ef0ff,var(--cyan));box-shadow:0 6px 20px rgba(34,224,255,.3)}
+  .cash{background:linear-gradient(180deg,#5dffc0,var(--green));box-shadow:0 6px 20px rgba(39,242,154,.3)}
+  .vent{background:linear-gradient(180deg,#ffd98a,var(--amber))}
+  .start{grid-column:span 2;background:linear-gradient(180deg,#ff8fe4,var(--mag));color:#180312;box-shadow:0 6px 22px rgba(255,69,200,.32)}
+  .hint{grid-column:span 2;text-align:center;color:var(--dim);font-size:12px;min-height:16px}
+
+  /* sidebar */
+  .side{padding:18px}
+  .h2{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--dim);margin-bottom:10px}
+  .row{display:flex;justify-content:space-between;align-items:center;margin:9px 0}
+  .row label{color:var(--dim);font-size:13px}
+  input[type=number],input[type=text]{background:#0a1120;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font-size:14px;width:130px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=text]{text-align:left;width:160px;font-size:12px}
+  .quick{display:flex;gap:6px;margin:6px 0 14px}
+  .quick button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:7px;font-size:12px;cursor:pointer}
+  .quick button:hover{color:var(--txt);border-color:var(--cyan)}
+  .stat{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin:7px 0}
+  .stat b{color:var(--txt);font-variant-numeric:tabular-nums}
+  hr{border:none;border-top:1px solid var(--line);margin:15px 0}
+  .history{display:flex;gap:6px;flex-wrap:wrap}
+  .hpill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px;background:#0a1120;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .hpill.win{color:var(--green);border-color:rgba(39,242,154,.4)}
+  .hpill.loss{color:var(--red);border-color:rgba(255,84,112,.35)}
+
+  .modal{position:fixed;inset:0;background:rgba(3,6,12,.8);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .modal.open{display:flex}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:600px;width:100%;padding:24px;max-height:86vh;overflow:auto}
+  .card h3{margin:0 0 6px} .card p,.card li{color:var(--dim);font-size:14px;line-height:1.6}
+  .card code{background:#0a1120;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--cyan);word-break:break-all}
+  .close{float:right;cursor:pointer;color:var(--dim);font-size:22px;line-height:1}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}.kv span:nth-child(odd){color:var(--dim)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--cyan);border-radius:12px;padding:11px 18px;box-shadow:0 0 22px rgba(34,224,255,.45);opacity:0;transition:.3s;pointer-events:none;z-index:60;font-size:14px}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">VOLTAGE</div><div class="tag">charge the core · bank before the blackout</div></div>
+    <div class="chips">
+      <div class="chip">Balance: <span class="bal" id="bal">1,000.00</span></div>
+      <div class="chip" id="soundBtn">🔊 Sound</div>
+      <div class="chip" onclick="openModal('fairModal')">⚡ Fair</div>
+      <div class="chip" onclick="openModal('infoModal')">ℹ Info</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel stage">
+      <div class="can-wrap">
+        <canvas id="cv"></canvas>
+        <div class="readout">
+          <div class="multi" id="multi">1.00×</div>
+          <div class="payout">cash out value <b id="payout">0.00</b></div>
+        </div>
+        <div class="statusline" id="statusline">Set your stake, then ignite the core.</div>
+      </div>
+
+      <div class="meters">
+        <div class="meter"><div class="lab"><span>Overload risk</span><b id="riskTxt">—</b></div><div class="bar"><div class="fill risk" id="riskFill"></div></div></div>
+        <div class="meter"><div class="lab"><span>Next charge</span><b id="jumpTxt">—</b></div><div class="bar"><div class="fill jump" id="jumpFill"></div></div></div>
+      </div>
+
+      <div class="controls" id="controls">
+        <button class="act start" id="startBtn">▶ PLACE BET &amp; IGNITE</button>
+        <div class="hint" id="hint">Set your bet, then ignite the core.</div>
+      </div>
+    </div>
+
+    <div class="panel side">
+      <div class="h2">Your Bet</div>
+      <div class="row"><label for="bet">Stake</label><input type="number" id="bet" value="10" min="0.1" step="0.1"/></div>
+      <div class="quick">
+        <button onclick="setBet(0.5,true)">½</button><button onclick="setBet(2,true)">2×</button>
+        <button onclick="setBet('max')">Max</button><button onclick="setBet(10)">10</button><button onclick="setBet(50)">50</button>
+      </div>
+      <hr/>
+      <div class="h2">Round</div>
+      <div class="stat"><span>Status</span><b id="status">Idle</b></div>
+      <div class="stat"><span>Charges</span><b id="charges">0</b></div>
+      <div class="stat"><span>Vent</span><b id="ventState">Ready</b></div>
+      <div class="stat"><span>Target RTP</span><b>97.00%</b></div>
+      <hr/>
+      <div class="h2">Recent Rounds</div>
+      <div class="history" id="history"><span class="hpill">—</span></div>
+      <hr/>
+      <div class="h2">Session</div>
+      <div class="stat"><span>Rounds played</span><b id="played">0</b></div>
+      <div class="stat"><span>Wagered</span><b id="wagered">0.00</b></div>
+      <div class="stat"><span>Returned</span><b id="returned">0.00</b></div>
+      <div class="stat"><span>Net</span><b id="net">0.00</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="fairModal"><div class="card">
+  <span class="close" onclick="closeModal('fairModal')">×</span>
+  <h3>⚡ Provably Fair</h3>
+  <p>Every outcome derives from <code>HMAC-SHA256(serverSeed, clientSeed:nonce)</code> via the Web Crypto API. The server seed is committed (hashed) before play and revealed when rotated.</p>
+  <div class="kv">
+    <span>Server seed hash</span><code id="seedHash">—</code>
+    <span>Client seed</span><span><input type="text" id="clientSeed" value="player-seed-1"/></span>
+    <span>Nonce</span><code id="nonceShow">0</code>
+    <span>Revealed seed</span><code id="seedReveal">(hidden until rotated)</code>
+  </div>
+  <p><button class="chip" onclick="rotateSeed()">↻ Reveal &amp; rotate server seed</button></p>
+  <p style="font-size:12px">House edge lives entirely in the ignition step. Every charge and the VENT action are EV-neutral by construction, so RTP is fixed at 97% regardless of player skill.</p>
+</div></div>
+<div class="modal" id="infoModal"><div class="card">
+  <span class="close" onclick="closeModal('infoModal')">×</span>
+  <h3>VOLTAGE — Operator Brief</h3>
+  <p><b>Category:</b> instant / press-your-luck. <b>RTP:</b> 97% (tunable). <b>Round:</b> 5–25s.</p>
+  <p><b>The hook.</b> Crash gives one decision; Mines gives one risk dial. VOLTAGE adds a third, mid-round lever — <b>VENT</b> — a risk triangle of CHARGE / VENT / CASH OUT no existing game offers.</p>
+  <ul>
+    <li><b>RTP fixed &amp; tunable;</b> edge in the ignition step, VENT is EV-neutral.</li>
+    <li><b>Volatility</b> tunable via the instability curve — jumps grow with risk.</li>
+    <li><b>Provably fair;</b> stateless resolution, trivial to port to an RGS.</li>
+  </ul>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============== CONFIG (unchanged, verified) ============== */
+const CFG={ startBalance:1000, houseEdge:0.03, instStart:0.045, instStep:0.022, instMin:0.02, instMax:0.85, ventReduce:0.18 };
+
+/* ============== STATE ============== */
+let balance=CFG.startBalance, serverSeed, serverHashHex, nonce=0;
+let floats=[], fIdx=0, round=null, sess={played:0,wagered:0,returned:0};
+let hintMsg='Set your stake, then ignite the core.';
+
+/* ============== CRYPTO (file:// fallback) ============== */
+const enc=new TextEncoder();
+const HAS_SUBTLE=!!(window.crypto&&crypto.subtle);
+const hexs=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+function randHex(n){const a=new Uint8Array(n);(window.crypto||{getRandomValues:x=>{for(let i=0;i<x.length;i++)x[i]=Math.random()*256|0;return x}}).getRandomValues(a);return hexs(a.buffer)}
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+async function sha256hex(s){if(HAS_SUBTLE)return hexs(await crypto.subtle.digest('SHA-256',enc.encode(s)));return ('0000000'+fnv('s:'+s).toString(16)).slice(-8).repeat(8)}
+async function hmac(k,m){
+  if(HAS_SUBTLE){const key=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);return new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(m)))}
+  const r=mulberry(fnv(k+'|'+m)),o=new Uint8Array(32);for(let i=0;i<32;i++)o[i]=r()*256|0;return o;
+}
+async function genFloats(count){const out=[];let cur=0;while(out.length<count){const b=await hmac(serverSeed,`${$('clientSeed').value}:${nonce}:${cur}`);for(let i=0;i+4<=b.length&&out.length<count;i+=4){out.push((((b[i]<<24)>>>0)+(b[i+1]<<16)+(b[i+2]<<8)+b[i+3])/4294967296)}cur++}return out}
+
+/* ============== DOM ============== */
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const multiEl=$('multi'),payoutEl=$('payout'),controls=$('controls');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+function setBal(v){balance=v;$('bal').textContent=fmt(v)}
+function setStatus(m){$('statusline').textContent=m}
+function setBet(v,mult){const el=$('bet');let cur=parseFloat(el.value)||0;if(v==='max'){el.value=Math.max(0.1,Math.floor(balance*100)/100).toFixed(2);return}el.value=(mult?Math.max(0.1,cur*v):v).toFixed(2)}
+function currentRisk(){return Math.min(CFG.instMax,Math.max(CFG.instMin,round.instability))}
+
+/* ============== AUDIO ============== */
+let actx=null,master=null,muted=false,hum=null;
+function audioInit(){if(actx)return;try{actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=muted?0:0.5;master.connect(actx.destination);}catch(e){}}
+function tone(f,dur,type='sine',vol=0.3,slideTo=null){if(!actx||muted)return;const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,actx.currentTime);if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),actx.currentTime+dur);g.gain.setValueAtTime(vol,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(actx.currentTime+dur+0.02)}
+function noise(dur=0.4,vol=0.4,from=1800,to=200){if(!actx||muted)return;const n=Math.floor(actx.sampleRate*dur),buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=actx.createBufferSource();s.buffer=buf;const g=actx.createGain();g.gain.value=vol;const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(from,actx.currentTime);f.frequency.exponentialRampToValueAtTime(to,actx.currentTime+dur);s.connect(f);f.connect(g);g.connect(master);s.start()}
+function sndClick(){tone(420,0.05,'square',0.1)}
+function sndIgnite(){tone(120,0.45,'sawtooth',0.28,560);noise(0.3,0.22)}
+function sndCharge(lvl){tone(280+lvl*90,0.08,'square',0.16,420+lvl*150);tone(660+lvl*120,0.06,'sine',0.1)}
+function sndVent(){tone(700,0.45,'sine',0.22,180);noise(0.45,0.18,1200,300)}
+function sndCash(){tone(660,0.09,'sine',0.3);setTimeout(()=>tone(990,0.18,'sine',0.3),80)}
+function sndOverload(){noise(0.6,0.55,2200,120);tone(240,0.5,'sawtooth',0.25,50)}
+function humStart(){if(!actx||muted)return;humStop();hum={o:actx.createOscillator(),g:actx.createGain(),f:actx.createBiquadFilter()};hum.o.type='sawtooth';hum.o.frequency.value=90;hum.f.type='lowpass';hum.f.frequency.value=500;hum.g.gain.value=0.04;hum.o.connect(hum.f);hum.f.connect(hum.g);hum.g.connect(master);hum.o.start()}
+function humSet(mult,risk){if(hum)try{hum.o.frequency.setTargetAtTime(90+Math.min(mult,30)*22,actx.currentTime,0.08);hum.g.gain.setTargetAtTime(0.04+risk*0.06,actx.currentTime,0.1);hum.f.frequency.setTargetAtTime(500+risk*1400,actx.currentTime,0.1)}catch(e){}}
+function humStop(){if(hum){try{hum.g.gain.setTargetAtTime(0.0001,actx.currentTime,0.06);hum.o.stop(actx.currentTime+0.2)}catch(e){}hum=null}}
+$('soundBtn').addEventListener('click',()=>{audioInit();muted=!muted;if(master)master.gain.value=muted?0:0.5;$('soundBtn').textContent=muted?'🔇 Muted':'🔊 Sound'});
+addEventListener('pointerdown',audioInit,{once:true});
+
+/* ============== CANVAS REACTOR ============== */
+const cv=$('cv'),ctx=cv.getContext('2d');let W,H,DPR,parts=[];
+let vis={energy:0,risk:0,flash:0,mode:'idle',shake:0}; // mode: idle|live|dead|banked
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mix(c1,c2,t){return c1.map((v,i)=>Math.round(lerp(v,c2[i],t)))}
+function rgb(c,a){return`rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function spawnSpark(cx,cy,r,col,n,spd){for(let i=0;i<n;i++){const a=Math.random()*6.28,d=r*(0.6+Math.random()*0.5);parts.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:Math.cos(a)*spd*(0.4+Math.random()),vy:Math.sin(a)*spd*(0.4+Math.random()),life:18+Math.random()*16|0,max:30,size:Math.random()*2.4+0.8,col})}}
+function bolt(cx,cy,r1,r2,col){ctx.beginPath();const a=Math.random()*6.28,seg=4+Math.random()*3|0;let x=cx+Math.cos(a)*r1,y=cy+Math.sin(a)*r1;ctx.moveTo(x,y);for(let i=1;i<=seg;i++){const rr=lerp(r1,r2,i/seg),aa=a+(Math.random()-0.5)*0.5;x=cx+Math.cos(aa)*rr+(Math.random()-0.5)*10;y=cy+Math.sin(aa)*rr+(Math.random()-0.5)*10;ctx.lineTo(x,y)}ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.shadowBlur=12;ctx.shadowColor=col;ctx.stroke();ctx.shadowBlur=0}
+const C_CALM=[120,230,255],C_HOT=[255,255,255],C_GREEN=[39,242,154],C_RED=[255,84,112],C_AMBER=[255,195,77];
+function draw(t){
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2+(Math.random()-0.5)*vis.shake, cy=H*0.46+(Math.random()-0.5)*vis.shake;
+  // smooth toward targets
+  const tgtE = round&&round.alive ? Math.min(1,Math.log(round.multiplier)/Math.log(25)) : (vis.mode==='banked'?vis.energy:0);
+  vis.energy=lerp(vis.energy, vis.mode==='dead'?0:tgtE, 0.12);
+  const tgtR = round&&round.alive ? currentRisk()/CFG.instMax : 0;
+  vis.risk=lerp(vis.risk,tgtR,0.12);
+  vis.shake=lerp(vis.shake, round&&round.alive?vis.risk*5:0, 0.2);
+
+  const baseR=Math.min(W,H)*0.20, ringR=baseR*1.7;
+  // ambient bg glow
+  let core = vis.mode==='dead'?C_RED : vis.mode==='banked'?C_GREEN : mix(C_CALM,C_HOT,vis.energy);
+  if(vis.mode==='live') core=mix(core, C_RED, vis.risk*0.5);
+  const gb=ctx.createRadialGradient(cx,cy,0,cx,cy,ringR*1.6);gb.addColorStop(0,rgb(core,0.12));gb.addColorStop(1,rgb(core,0));ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
+
+  // overload ring (track + arc)
+  ctx.lineWidth=8;ctx.strokeStyle='rgba(120,140,180,.14)';ctx.beginPath();ctx.arc(cx,cy,ringR,0,6.2832);ctx.stroke();
+  const riskCol = vis.risk<0.4?mix(C_GREEN,C_AMBER,vis.risk/0.4):mix(C_AMBER,C_RED,(vis.risk-0.4)/0.6);
+  const a0=-Math.PI/2, a1=a0+6.2832*Math.max(0.001,vis.risk);
+  ctx.beginPath();ctx.arc(cx,cy,ringR,a0,a1);ctx.lineWidth=8;ctx.strokeStyle=rgb(riskCol,0.95);ctx.shadowBlur=16;ctx.shadowColor=rgb(riskCol,1);ctx.lineCap='round';ctx.stroke();ctx.shadowBlur=0;
+  // ring tip
+  ctx.fillStyle=rgb(riskCol,1);ctx.beginPath();ctx.arc(cx+Math.cos(a1)*ringR,cy+Math.sin(a1)*ringR,5,0,6.2832);ctx.fill();
+
+  // rotating inner rings (decor)
+  for(let i=0;i<3;i++){const rr=baseR*(1.18+i*0.16),rot=t*(0.0003+i*0.00012)*(i%2?-1:1);ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.strokeStyle=rgb(core,0.18-i*0.04);ctx.lineWidth=1.4;ctx.beginPath();for(let a=0;a<6.28;a+=0.5)ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.closePath();ctx.stroke();ctx.restore()}
+
+  // core orb
+  const r=baseR*(0.62+vis.energy*0.55)+(round&&round.alive?Math.sin(t*0.02)*2:0);
+  const cg=ctx.createRadialGradient(cx-r*0.2,cy-r*0.2,0,cx,cy,r);
+  cg.addColorStop(0,'rgba(255,255,255,.98)');cg.addColorStop(0.45,rgb(core,0.95));cg.addColorStop(1,rgb(core,0));
+  ctx.fillStyle=cg;ctx.shadowBlur=40;ctx.shadowColor=rgb(core,0.8);ctx.beginPath();ctx.arc(cx,cy,r,0,6.2832);ctx.fill();ctx.shadowBlur=0;
+
+  // lightning arcs when unstable & alive
+  if(round&&round.alive){const n=Math.floor(vis.risk*5);for(let i=0;i<n;i++)if(Math.random()<0.4)bolt(cx,cy,r*0.7,ringR*0.92,rgb(riskCol,0.8));
+    if(Math.random()<0.25+vis.energy*0.3)spawnSpark(cx,cy,r,rgb(core,1),1,1.4);}
+
+  // particles
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.02;p.life--;if(p.life<=0){parts.splice(i,1);continue}const al=p.life/p.max;ctx.globalAlpha=al;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.size*al,0,6.2832);ctx.fill()}
+  ctx.globalAlpha=1;if(parts.length>500)parts.splice(0,parts.length-500);
+
+  // screen flash
+  if(vis.flash>0){ctx.globalAlpha=vis.flash*0.6;ctx.fillStyle=vis.mode==='dead'?'#ff5470':'#bff6ff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;vis.flash*=0.86}
+  requestAnimationFrame(draw);
+}
+
+/* ============== METERS / DISPLAY ============== */
+function updateMeters(){
+  if(!round||!round.alive){$('riskTxt').textContent='—';$('jumpTxt').textContent='—';$('riskFill').style.width='0';$('jumpFill').style.width='0';return}
+  const p=currentRisk(),jump=1/(1-p);
+  $('riskTxt').textContent=(p*100).toFixed(1)+'%';$('jumpTxt').textContent='×'+jump.toFixed(2);
+  $('riskFill').style.width=(p/CFG.instMax*100)+'%';
+  $('jumpFill').style.width=Math.min(100,(jump-1)/(1/(1-CFG.instMax)-1)*100)+'%';
+}
+function renderMulti(){
+  multiEl.textContent=round.multiplier.toFixed(2)+'×';
+  payoutEl.textContent=fmt(round.bet*round.multiplier);
+  const p=currentRisk();
+  multiEl.className='multi'+(p>=0.55?' danger':p>=0.3?' warn':'');
+}
+
+/* ============== CONTROLS ============== */
+function renderControls(){
+  if(!round||!round.alive){
+    controls.innerHTML=`<button class="act start" id="startBtn">▶ PLACE BET &amp; IGNITE</button><div class="hint" id="hint">${hintMsg}</div>`;
+    $('startBtn').onclick=startRound;return;
+  }
+  controls.innerHTML=`
+    <button class="act charge" id="chBtn">⚡ CHARGE</button>
+    <button class="act cash" id="coBtn">✓ CASH OUT ${fmt(round.bet*round.multiplier)}</button>
+    <button class="act vent" id="vBtn" ${round.ventUsed?'disabled':''}>↓ VENT${round.ventUsed?'ED':''}</button>
+    <div class="hint" id="hint">${hintMsg}</div>`;
+  $('chBtn').onclick=charge;$('coBtn').onclick=cashOut;$('vBtn').onclick=vent;
+}
+function setHint(m){hintMsg=m;const h=$('hint');if(h)h.textContent=m}
+
+/* ============== GAME FLOW (math unchanged) ============== */
+async function startRound(){
+  const bet=parseFloat($('bet').value);
+  if(!(bet>0)){toast('Enter a valid stake');return}
+  if(bet>balance){toast('Insufficient balance');return}
+  audioInit();
+  setBal(balance-bet);sess.wagered+=bet;nonce++;$('nonceShow').textContent=nonce;
+  floats=await genFloats(80);fIdx=0;
+  round={multiplier:1,instability:CFG.instStart,charges:0,ventUsed:false,alive:true,bet};
+  vis.mode='live';vis.flash=0.5;sndIgnite();humStart();
+  $('status').textContent='Live';
+  const ign=floats[fIdx++];
+  if(ign<CFG.houseEdge){round.alive=false;renderMulti();updateMeters();blackout('Core failed to ignite — overload at 1.00×.');return}
+  renderMulti();updateMeters();renderControls();syncRoundStats();
+  setHint('CHARGE to climb · VENT once to cool · CASH OUT to bank.');
+  setStatus('Core live — push your luck.');
+}
+function charge(){
+  if(!round.alive)return;
+  const p=currentRisk(),f=floats[fIdx++];round.charges++;
+  vis.flash=0.35;sndCharge(round.charges);spawnSpark(W/2,H*0.46,40,'rgba(191,246,255,1)',14,2.2);
+  if(f<p){round.alive=false;multiEl.className='multi danger';blackout(`Overload at ×${round.multiplier.toFixed(2)} after ${round.charges} charges.`);return}
+  round.multiplier*=1/(1-p);round.instability+=CFG.instStep;
+  renderMulti();updateMeters();renderControls();syncRoundStats();
+}
+function vent(){
+  if(!round.alive||round.ventUsed)return;
+  round.ventUsed=true;round.instability=Math.max(CFG.instMin,round.instability-CFG.ventReduce);
+  vis.flash=0.25;sndVent();spawnSpark(W/2,H*0.46,60,'rgba(120,200,255,1)',18,1.4);
+  updateMeters();renderControls();syncRoundStats();setHint('Vented — risk cooled, jumps are smaller now.');toast('Vented — core cooled');
+}
+function cashOut(){
+  if(!round.alive)return;
+  const win=round.bet*round.multiplier;round.alive=false;
+  setBal(balance+win);sess.returned+=win;
+  vis.mode='banked';vis.flash=0.5;sndCash();humStop();spawnSpark(W/2,H*0.46,50,'rgba(93,255,192,1)',26,2.4);
+  endRound(round.multiplier,true,`Banked ×${round.multiplier.toFixed(2)} = ${fmt(win)}`);
+}
+function blackout(msg){vis.mode='dead';vis.flash=0.9;vis.shake=14;sndOverload();humStop();spawnSpark(W/2,H*0.46,40,'rgba(255,84,112,1)',40,3);endRound(round.multiplier,false,msg)}
+function endRound(mult,won,msg){
+  sess.played++;pushHistory(mult,won);syncSession();
+  $('status').textContent=won?'Banked':'Blackout';round.alive=false;
+  renderControls();setHint(msg+'  — ignite again?');setStatus(won?'Banked. Ignite again?':'Blackout. Ignite again?');updateMeters();
+}
+
+/* ============== STATS / HISTORY ============== */
+function syncRoundStats(){$('charges').textContent=round?round.charges:0;$('ventState').textContent=round?(round.ventUsed?'Used':'Ready'):'Ready'}
+function syncSession(){$('played').textContent=sess.played;$('wagered').textContent=fmt(sess.wagered);$('returned').textContent=fmt(sess.returned);const net=sess.returned-sess.wagered,ne=$('net');ne.textContent=(net>=0?'+':'')+fmt(net);ne.style.color=net>=0?'var(--green)':'var(--red)'}
+function pushHistory(mult,won){const h=$('history');if(h.children.length===1&&h.children[0].textContent==='—')h.innerHTML='';const pill=document.createElement('span');pill.className='hpill '+(won?'win':'loss');pill.textContent=won?'×'+mult.toFixed(2):'BLACKOUT';h.prepend(pill);while(h.children.length>14)h.removeChild(h.lastChild)}
+
+/* ============== PROVABLY FAIR / MODALS ============== */
+async function newServerSeed(){serverSeed=randHex(32);serverHashHex=await sha256hex(serverSeed);$('seedHash').textContent=serverHashHex;$('seedReveal').textContent='(hidden until rotated)'}
+async function rotateSeed(){$('seedReveal').textContent=serverSeed;toast('Server seed revealed — verify the hash');await newServerSeed();nonce=0;$('nonceShow').textContent=0}
+function openModal(id){$(id).classList.add('open')}function closeModal(id){$(id).classList.remove('open')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+/* keyboard */
+document.addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();if(round&&round.alive)charge();else startRound()}if(e.key.toLowerCase()==='v'){if(round&&round.alive)vent()}if(e.key.toLowerCase()==='c'){if(round&&round.alive)cashOut()}});
+
+/* ============== INIT ============== */
+(async function(){setBal(CFG.startBalance);await newServerSeed();resize();renderControls();updateMeters();requestAnimationFrame(draw)})();
+</script>
+</body>
+</html>

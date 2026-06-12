@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Lumen Studios — Play BINARY & VOLTAGE</title>
+<style>
+:root{
+  --bg:#05070f; --bg2:#080c18; --panel:#0c1220; --panel2:#111a2c; --line:#1e2a44;
+  --txt:#eaf0fb; --dim:#93a5c8; --dim2:#62739a; --cyan:#22e0ff; --mag:#ff45c8;
+  --green:#27f29a; --amber:#ffc34d; --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;overflow-x:hidden;cursor:default}
+a{color:inherit;text-decoration:none}
+.accent{background:linear-gradient(90deg,var(--cyan),var(--mag),var(--cyan));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
+
+/* ===== animated background layers ===== */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(90px);opacity:.55;mix-blend-mode:screen}
+.aurora b{position:absolute;border-radius:50%;display:block}
+.a1{width:46vw;height:46vw;left:8%;top:2%;background:radial-gradient(circle,rgba(34,224,255,.55),transparent 60%);animation:drift1 18s var(--ease) infinite alternate}
+.a2{width:42vw;height:42vw;right:4%;top:18%;background:radial-gradient(circle,rgba(255,69,200,.5),transparent 60%);animation:drift2 22s var(--ease) infinite alternate}
+.a3{width:38vw;height:38vw;left:30%;bottom:-8%;background:radial-gradient(circle,rgba(39,242,154,.32),transparent 60%);animation:drift3 26s var(--ease) infinite alternate}
+@keyframes drift1{to{transform:translate(14vw,10vh) scale(1.25)}}
+@keyframes drift2{to{transform:translate(-12vw,8vh) scale(1.2)}}
+@keyframes drift3{to{transform:translate(8vw,-10vh) scale(1.3)}}
+#glow{position:fixed;width:520px;height:520px;left:0;top:0;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(34,224,255,.10),transparent 60%);transition:opacity .4s;opacity:0}
+
+/* ===== nav ===== */
+nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(5,7,15,.55);border-bottom:1px solid transparent;transition:.3s}
+nav.scrolled{background:rgba(5,7,15,.82);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{font-weight:800;letter-spacing:3px;font-size:20px}
+.navlinks{display:flex;gap:28px;font-size:14px;color:var(--dim)}
+.navlinks a{position:relative;transition:.2s}.navlinks a:hover{color:var(--txt)}
+.navlinks a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--mag));transition:width .3s var(--ease)}
+.navlinks a:hover::after{width:100%}
+@media(max-width:680px){.navlinks{display:none}}
+
+.btn{position:relative;display:inline-flex;align-items:center;gap:9px;border-radius:13px;padding:14px 26px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid transparent;transition:transform .25s var(--ease),box-shadow .25s,filter .25s;overflow:hidden;will-change:transform}
+.btn.primary{background:linear-gradient(120deg,#5ef0ff,var(--cyan));color:#04121a;box-shadow:0 8px 30px rgba(34,224,255,.3)}
+.btn.mag{background:linear-gradient(120deg,#ff8fe4,var(--mag));color:#1a0314;box-shadow:0 8px 30px rgba(255,69,200,.3)}
+.btn.ghost{border-color:var(--line);color:var(--txt);background:rgba(255,255,255,.02)}
+.btn.ghost:hover{border-color:var(--cyan)}
+.btn:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.08)}
+.btn .ext{font-size:12px;opacity:.7}
+.btn::before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .6s var(--ease)}
+.btn:hover::before{left:140%}
+
+/* ===== hero ===== */
+.hero{position:relative;min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 0 60px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:30px;padding:8px 18px;margin-bottom:30px;background:rgba(12,18,32,.5)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blip 1.6s infinite}
+@keyframes blip{50%{opacity:.3}}
+.hero h1{font-size:clamp(40px,7vw,80px);line-height:1.02;font-weight:800;letter-spacing:-2px;margin-bottom:24px;max-width:14ch}
+.hero p{max-width:620px;font-size:clamp(16px,2.2vw,20px);color:var(--dim);margin-bottom:40px}
+.hero .cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.scrollcue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--dim2);font-size:12px;letter-spacing:2px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+.scrollcue .m{width:22px;height:34px;border:2px solid var(--line);border-radius:14px;position:relative}
+.scrollcue .m::after{content:"";position:absolute;top:6px;left:50%;width:3px;height:7px;border-radius:3px;background:var(--cyan);transform:translateX(-50%);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
+
+/* word entrance */
+.word{display:inline-block;opacity:0;transform:translateY(40px) rotateX(40deg);animation:wordin .9s var(--ease) forwards}
+@keyframes wordin{to{opacity:1;transform:none}}
+
+/* ===== reveal ===== */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ===== stats ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:20px 0 90px}
+@media(max-width:680px){.stats{grid-template-columns:1fr 1fr}}
+.stat{text-align:center;padding:26px 14px;background:linear-gradient(180deg,rgba(12,18,32,.7),rgba(17,26,44,.5));border:1px solid var(--line);border-radius:16px;transition:.3s var(--ease)}
+.stat:hover{transform:translateY(-5px);border-color:var(--cyan)}
+.stat .n{font-size:clamp(30px,4vw,44px);font-weight:800;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--dim);letter-spacing:1px;margin-top:4px}
+
+section{padding:90px 0;position:relative;z-index:2}
+.kicker{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);text-align:center;margin-bottom:12px}
+.h2{font-size:clamp(30px,4.5vw,46px);font-weight:800;text-align:center;letter-spacing:-1px;margin-bottom:16px}
+.lead{text-align:center;color:var(--dim);max-width:600px;margin:0 auto 56px;font-size:17px}
+
+/* ===== game cards ===== */
+.games{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:860px){.games{grid-template-columns:1fr}}
+.gcard{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:linear-gradient(180deg,var(--panel),var(--panel2));transform-style:preserve-3d;transition:transform .2s var(--ease),box-shadow .4s,border-color .4s;will-change:transform}
+.gcard:hover{border-color:rgba(255,255,255,.25);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.gart{position:relative;height:240px;overflow:hidden;transform:translateZ(40px)}
+.gart .label{position:absolute;top:16px;left:16px;z-index:4;font-size:11px;letter-spacing:1px;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--dim);backdrop-filter:blur(4px)}
+.gbody{padding:28px;position:relative;z-index:3;transform:translateZ(28px)}
+.gbody h3{font-size:30px;letter-spacing:-.5px;margin-bottom:4px}
+.gbody .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+.gbody p{color:var(--dim);font-size:14.5px;margin-bottom:20px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tag{font-size:12px;background:rgba(10,17,32,.8);border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--dim)}
+.specs{display:flex;gap:22px;margin-bottom:24px}
+.specs div{font-size:13px;color:var(--dim2)}.specs b{display:block;font-size:18px;color:var(--txt);font-variant-numeric:tabular-nums}
+.gcard .glare{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.10),transparent 45%);opacity:0;transition:opacity .3s}
+.gcard:hover .glare{opacity:1}
+
+/* BINARY art: comet sky */
+.art-b{background:radial-gradient(circle at 30% 80%,#0a1830,#060a12)}
+.art-b .cmt{position:absolute;height:3px;width:60%;border-radius:3px;top:70%;left:-30%}
+.art-b .cmt.c1{background:linear-gradient(90deg,transparent,var(--cyan));box-shadow:0 0 20px var(--cyan);animation:streak 2.8s var(--ease) infinite}
+.art-b .cmt.c2{top:84%;background:linear-gradient(90deg,transparent,var(--mag));box-shadow:0 0 20px var(--mag);animation:streak 3.6s var(--ease) infinite .7s}
+.art-b .cmt::after{content:"";position:absolute;right:0;top:50%;width:10px;height:10px;border-radius:50%;background:#fff;transform:translateY(-50%);box-shadow:0 0 16px currentColor}
+@keyframes streak{0%{transform:translateX(0) translateY(0) rotate(-20deg);opacity:0}20%{opacity:1}100%{transform:translateX(150%) translateY(-120%) rotate(-20deg);opacity:0}}
+.art-b .twk{position:absolute;width:2px;height:2px;background:#cfe0ff;border-radius:50%;animation:twk 3s infinite}
+@keyframes twk{50%{opacity:.2}}
+
+/* VOLTAGE art: reactor */
+.art-v{background:radial-gradient(circle at 50% 45%,#0c1626,#060a12);display:flex;align-items:center;justify-content:center}
+.reactor{position:relative;width:130px;height:130px;display:flex;align-items:center;justify-content:center}
+.reactor .ring{position:absolute;border-radius:50%;border:2px solid rgba(34,224,255,.25)}
+.reactor .r1{inset:0;animation:spin 7s linear infinite}
+.reactor .r2{inset:18px;border-color:rgba(255,69,200,.3);animation:spin 5s linear infinite reverse}
+.reactor .r3{inset:36px;border-color:rgba(39,242,154,.25);animation:spin 9s linear infinite}
+.reactor .orb{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--cyan) 50%,#0a4 130%);box-shadow:0 0 50px rgba(34,224,255,.8);animation:pulseorb 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseorb{50%{transform:scale(1.14);box-shadow:0 0 70px rgba(34,224,255,1)}}
+
+/* ===== marquee ===== */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;background:rgba(8,12,24,.5)}
+.mtrack{display:flex;gap:42px;white-space:nowrap;width:max-content;animation:scrollx 26s linear infinite}
+.mtrack span{font-size:15px;color:var(--dim);letter-spacing:1px;display:inline-flex;align-items:center;gap:42px}
+.mtrack span::after{content:"✦";color:var(--cyan)}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+
+/* ===== why ===== */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.why{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:26px;transition:.3s var(--ease)}
+.card:hover{transform:translateY(-6px);border-color:var(--cyan)}
+.card .ic{font-size:26px;margin-bottom:14px}
+.card h4{font-size:18px;margin-bottom:8px}.card p{color:var(--dim);font-size:14px}
+
+/* ===== final cta ===== */
+.final{text-align:center;border:1px solid var(--line);border-radius:28px;padding:70px 28px;position:relative;overflow:hidden;background:radial-gradient(700px 300px at 50% 0%,rgba(34,224,255,.14),transparent)}
+.final h2{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-1px;margin-bottom:18px}
+.final p{color:var(--dim);margin-bottom:34px;font-size:17px}
+.final .cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:34px 0;text-align:center;color:var(--dim2);font-size:13px;position:relative;z-index:2}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="aurora"><b class="a1"></b><b class="a2"></b><b class="a3"></b></div>
+<div id="glow"></div>
+
+<nav id="nav"><div class="wrap">
+  <div class="logo">LUMEN<span class="accent">·</span>STUDIOS</div>
+  <div class="navlinks">
+    <a href="#games">Games</a><a href="#why">Why Lumen</a><a href="#play">Play</a>
+  </div>
+  <a class="btn primary" href="#games" style="padding:11px 20px;font-size:14px">Play the demos</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="badge"><span class="dot"></span> Original provably-fair iGaming</div>
+  <h1 id="heroTitle"></h1>
+  <p class="reveal">Two original instant games — a twin-comet crash and a charge-the-core press-your-luck. Play the live demos right now.</p>
+  <div class="cta reveal">
+    <a class="btn primary play-binary" target="_blank" rel="noopener">▶ Play BINARY <span class="ext">↗</span></a>
+    <a class="btn mag play-voltage" target="_blank" rel="noopener">▶ Play VOLTAGE <span class="ext">↗</span></a>
+  </div>
+</div>
+  <div class="scrollcue"><div class="m"></div>SCROLL</div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat reveal"><div class="n accent" data-count="99" data-suffix="%">0</div><div class="l">Tunable RTP</div></div>
+    <div class="stat reveal"><div class="n accent" data-count="6" data-prefix="~" data-suffix="s">0</div><div class="l">Round length</div></div>
+    <div class="stat reveal"><div class="n accent" data-count="2">0</div><div class="l">Launch titles</div></div>
+    <div class="stat reveal"><div class="n accent" data-count="100" data-suffix="%">0</div><div class="l">Provably fair</div></div>
+  </div>
+</div>
+
+<section id="games"><div class="wrap">
+  <div class="kicker reveal">The Portfolio</div>
+  <div class="h2 reveal">Pick your game</div>
+  <p class="lead reveal">Two originals, fully playable. Hit play to launch the live demo in a new tab.</p>
+  <div class="games">
+
+    <div class="gcard tilt reveal">
+      <div class="glare"></div>
+      <div class="gart art-b" id="artB"><span class="label">CRASH · MULTIPLAYER</span>
+        <span class="cmt c1"></span><span class="cmt c2"></span>
+      </div>
+      <div class="gbody">
+        <h3>BINARY <span class="accent">Twin Comets</span></h3>
+        <div class="sub">The crash game, reinvented with two comets.</div>
+        <p>Two independent comets streak the same sky on separate crash points. Bet on each, hedge, and cash out before they burn — with a live feed, chat and sound.</p>
+        <div class="tags"><span class="tag">Dual bets</span><span class="tag">Auto-cashout</span><span class="tag">Live feed</span><span class="tag">Chat</span></div>
+        <div class="specs"><div>RTP<b>99%</b></div><div>Round<b>~6s</b></div><div>Volatility<b>High</b></div></div>
+        <a class="btn primary play-binary" target="_blank" rel="noopener">▶ Play BINARY <span class="ext">↗</span></a>
+      </div>
+    </div>
+
+    <div class="gcard tilt reveal">
+      <div class="glare"></div>
+      <div class="gart art-v"><span class="label">INSTANT · PRESS-YOUR-LUCK</span>
+        <div class="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="orb"></div></div>
+      </div>
+      <div class="gbody">
+        <h3>VOLTAGE <span class="accent">Charge the Core</span></h3>
+        <div class="sub">Press your luck with a brand-new decision.</div>
+        <p>Charge a reactor for a rising multiplier as overload risk climbs. The signature VENT button de-risks mid-round — a true Charge / Vent / Cash Out triangle.</p>
+        <div class="tags"><span class="tag">Novel mechanic</span><span class="tag">VENT de-risk</span><span class="tag">Escalating risk</span><span class="tag">Sound</span></div>
+        <div class="specs"><div>RTP<b>97%</b></div><div>Round<b>5–25s</b></div><div>Volatility<b>Med–High</b></div></div>
+        <a class="btn mag play-voltage" target="_blank" rel="noopener">▶ Play VOLTAGE <span class="ext">↗</span></a>
+      </div>
+    </div>
+
+  </div>
+</div></section>
+
+<div class="marquee"><div class="mtrack">
+  <span>PROVABLY FAIR&nbsp;<span></span></span><span>TUNABLE RTP&nbsp;<span></span></span><span>ORIGINAL MECHANICS&nbsp;<span></span></span><span>LIVE SOCIAL&nbsp;<span></span></span><span>WEB-NATIVE&nbsp;<span></span></span><span>HTML5&nbsp;<span></span></span>
+  <span>PROVABLY FAIR&nbsp;<span></span></span><span>TUNABLE RTP&nbsp;<span></span></span><span>ORIGINAL MECHANICS&nbsp;<span></span></span><span>LIVE SOCIAL&nbsp;<span></span></span><span>WEB-NATIVE&nbsp;<span></span></span><span>HTML5&nbsp;<span></span></span>
+</div></div>
+
+<section id="why"><div class="wrap">
+  <div class="kicker reveal">Why Lumen</div>
+  <div class="h2 reveal">Built to win players and operators</div>
+  <p class="lead reveal">Originality keeps players. Trust closes operators. We ship both.</p>
+  <div class="why">
+    <div class="card reveal"><div class="ic">🧠</div><h4>Genuinely original</h4><p>Mechanics the market hasn't seen — a reason for players to switch and for streamers to stream.</p></div>
+    <div class="card reveal"><div class="ic">🎯</div><h4>Math you control</h4><p>Fixed, tunable RTP and volatility. Player skill shapes variance, never the house edge.</p></div>
+    <div class="card reveal"><div class="ic">🔒</div><h4>Provably fair</h4><p>HMAC-SHA256 commit-reveal. Every outcome reproducible and player-verifiable.</p></div>
+    <div class="card reveal"><div class="ic">⚡</div><h4>Engagement baked in</h4><p>Live bet feeds, chat and sound design ship in the box — the loop that drives session length.</p></div>
+    <div class="card reveal"><div class="ic">🔌</div><h4>Easy to integrate</h4><p>Stateless resolution; a pure function of the seed triple. Straightforward RGS wiring.</p></div>
+    <div class="card reveal"><div class="ic">📱</div><h4>Web-native</h4><p>Single-codebase HTML5, desktop and mobile. No plugins, instant load, premium on any screen.</p></div>
+  </div>
+</div></section>
+
+<section id="play"><div class="wrap">
+  <div class="final reveal">
+    <div class="kicker">Ready when you are</div>
+    <h2>Play the <span class="accent">demos</span></h2>
+    <p>Launches in a new tab. No download, no sign-up.</p>
+    <div class="cta">
+      <a class="btn primary play-binary" target="_blank" rel="noopener">▶ Play BINARY <span class="ext">↗</span></a>
+      <a class="btn mag play-voltage" target="_blank" rel="noopener">▶ Play VOLTAGE <span class="ext">↗</span></a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">© Lumen Studios — Original iGaming content. Play responsibly.</div></footer>
+
+<script>
+/* ============================================================
+   EXTERNAL PLAY LINKS  —  edit these two URLs to your hosting.
+   ============================================================ */
+const PLAY_URLS = {
+  binary:  "./binary.html",
+  voltage: "./voltage.html"
+};
+document.querySelectorAll('.play-binary').forEach(a=>a.href=PLAY_URLS.binary);
+document.querySelectorAll('.play-voltage').forEach(a=>a.href=PLAY_URLS.voltage);
+
+/* ---- hero word-by-word entrance ---- */
+(function(){
+  const words="Original games players haven't seen".split(' ');
+  const el=document.getElementById('heroTitle');
+  el.innerHTML=words.map((w,i)=>{
+    const cls = (w==="haven't"||w==="seen")?'word accent':'word';
+    return `<span class="${cls}" style="animation-delay:${0.15+i*0.11}s">${w}</span>`;
+  }).join(' ');
+})();
+
+/* ---- nav shadow on scroll ---- */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>20),{passive:true});
+
+/* ---- reveal on scroll (staggered) ---- */
+const io=new IntersectionObserver((es)=>{es.forEach((e,i)=>{if(e.isIntersecting){
+  const sibs=[...e.target.parentElement.children].filter(c=>c.classList.contains('reveal'));
+  e.target.style.transitionDelay=(sibs.indexOf(e.target)%6*0.08)+'s';
+  e.target.classList.add('in');io.unobserve(e.target);
+  if(e.target.querySelector?.('[data-count]')||e.target.hasAttribute?.('data-count'))runCounter(e.target);
+}})},{threshold:.18});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---- animated counters ---- */
+function runCounter(scope){
+  const els = scope.matches?.('[data-count]') ? [scope] : scope.querySelectorAll?.('[data-count]')||[];
+  els.forEach(el=>{
+    const to=+el.dataset.count, pre=el.dataset.prefix||'', suf=el.dataset.suffix||''; let s=null;
+    const dur=1200;
+    function step(t){ if(!s)s=t; const k=Math.min(1,(t-s)/dur); const v=Math.round(to*(1-Math.pow(1-k,3)));
+      el.textContent=pre+v+suf; if(k<1)requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+}
+// counters live inside .stat.reveal — observe them directly too
+document.querySelectorAll('.stat').forEach(s=>io.observe(s));
+
+/* ---- cursor glow ---- */
+const glow=document.getElementById('glow');let gx=innerWidth/2,gy=innerHeight/2,tx=gx,ty=gy;
+addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;glow.style.opacity=1;},{passive:true});
+addEventListener('mouseout',()=>glow.style.opacity=0);
+(function follow(){gx+=(tx-gx)*.12;gy+=(ty-gy)*.12;glow.style.transform=`translate(${gx}px,${gy}px)`;requestAnimationFrame(follow)})();
+
+/* ---- 3D tilt on cards ---- */
+document.querySelectorAll('.tilt').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    card.style.transform=`perspective(900px) rotateY(${(px-.5)*10}deg) rotateX(${(.5-py)*10}deg) translateY(-6px)`;
+    card.style.setProperty('--mx',px*100+'%');card.style.setProperty('--my',py*100+'%');
+  });
+  card.addEventListener('mouseleave',()=>card.style.transform='');
+});
+
+/* ---- magnetic buttons ---- */
+document.querySelectorAll('.btn').forEach(b=>{
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3-3}px) scale(1.04)`});
+  b.addEventListener('mouseleave',()=>b.style.transform='');
+});
+
+/* ---- starfield canvas (parallax + drift + shooting stars) ---- */
+const cv=document.getElementById('stars'),ctx=cv.getContext('2d');let W,H,DPR,stars=[],mx=0,my=0,shoot=null;
+function rz(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  const n=Math.round(innerWidth*innerHeight/9000);
+  stars=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:Math.random()*.8+.2,r:Math.random()*1.4+.3,tw:Math.random()*6.28}));}
+addEventListener('resize',rz);rz();
+addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)},{passive:true});
+let t0=0;
+function sky(t){const dt=t-t0;t0=t;ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const s of stars){
+    s.x+=s.z*.08; if(s.x>innerWidth+4)s.x=-4;
+    const px=s.x - mx*40*s.z, py=s.y - my*40*s.z;
+    const a=(.4+.5*Math.sin(t*0.002*s.z+s.tw))*s.z;
+    ctx.globalAlpha=a;ctx.fillStyle= s.z>.75?'#bfe9ff':'#cfe0ff';
+    ctx.beginPath();ctx.arc(px,py,s.r*s.z+.2,0,6.2832);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(!shoot&&Math.random()<.006)shoot={x:Math.random()*innerWidth*.6,y:Math.random()*innerHeight*.4,life:1};
+  if(shoot){ctx.globalAlpha=shoot.life;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(shoot.x,shoot.y);ctx.lineTo(shoot.x-90,shoot.y-36);ctx.stroke();
+    ctx.globalAlpha=1;shoot.x+=11;shoot.y+=4.4;shoot.life-=.02;if(shoot.life<=0)shoot=null;}
+  requestAnimationFrame(sky);
+}
+requestAnimationFrame(sky);
+
+/* ---- sprinkle twinkles into BINARY card art ---- */
+(function(){const art=document.getElementById('artB');for(let i=0;i<26;i++){const s=document.createElement('span');s.className='twk';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(Math.random()*3)+'s';art.appendChild(s);}})();
+</script>
+</body>
+</html>
